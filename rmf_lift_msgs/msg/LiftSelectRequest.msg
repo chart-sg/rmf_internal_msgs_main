@@ -1,14 +1,18 @@
 builtin_interfaces/Time request_time
 
-# session_id should be unique at least between different requesters.
-# For example, session_id could be the requester's node name.
+# Must be <fleet_name>/<robot_name>: the same session_id the robot's fleet
+# adapter uses in its LiftRequests. The fleet name orders requests by
+# fleet_priority.
 string session_id
 
+uint8 request_type
+# REQUEST_END_SESSION: cancel a request still queued in the lift manager;
+# ignored once it has been relayed to the lift group adapter (the robot's
+# LiftRequest END_SESSION ends it then). Never relayed.
+uint8 REQUEST_END_SESSION=0
 # AGV mode means that the doors are always open when the lift is stopped
 # Human mode means that LiftDoorRequest messages must be used to open/close
 # the doors explicitly, since they may "time out" and close automatically.
-uint8 request_type
-uint8 REQUEST_END_SESSION=0
 uint8 REQUEST_AGV_MODE=1
 uint8 REQUEST_HUMAN_MODE=2
 
@@ -24,6 +28,15 @@ string next_floor
 bool priority
 
 # Names of the candidate lifts that may serve this request.
-# Empty array - requester accepts any lift to be assigned
-# Single array elemenet - requester requests for the particular lift only
+# From the zone manager (adapter_lift_select_requests):
+#   Empty array - requester accepts any lift; the lift manager fills it
+#   with the lifts found by lane parsing
+#   Single array element - requester requests the particular lift only
+#   Two or more elements - selection is done within these lifts
+#   Named lifts must all be among the lifts found by lane parsing,
+#   otherwise the request is dropped. Duplicates are removed.
+# From the lift manager to the lift group adapter (lift_select_requests),
+# never empty:
+#   Single array element - only this lift may be reserved
+#   Two or more elements - the lift group adapter selects one of them
 string[] chosen_lifts
