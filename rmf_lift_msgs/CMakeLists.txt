@@ -21,6 +21,7 @@ set(msg_files
   "msg/LiftRequest.msg"
   "msg/LiftSelectRequest.msg"
   "msg/LiftSelectState.msg"
+  "msg/LiftSelectResponse.msg"
 )
 
 rosidl_generate_interfaces(${PROJECT_NAME}

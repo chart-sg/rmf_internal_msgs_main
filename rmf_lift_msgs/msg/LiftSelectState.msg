@@ -1,6 +1,6 @@
-# Answer from the lift manager to a LiftSelectRequest, published on
-# lift_select_states. Requesters should act only on the latest state for
-# their session_id.
+# State of one LiftSelectRequest, as an entry of a LiftSelectResponse
+# published by the lift manager on lift_select_responses. Requesters should
+# act only on the latest response.
 
 # state_time records when the information in this message was generated
 builtin_interfaces/Time state_time
@@ -13,12 +13,13 @@ string session_id
 string lift_name
 
 uint8 result
-# The session holds no lift: no LiftState shows the session any more.
+# No lift selected yet: the request is queued, or relayed to the lift group
+# adapter and waiting for a lift.
 uint8 RESULT_IDLE=0
-# The lift in lift_name is selected and lanes are set. The requester may
-# now head to the lift.
+# The lift in lift_name is selected. The requester may now head to the
+# lift.
 uint8 RESULT_PROCEED=1
-# Selection failed (for example, setting lanes failed). The request is
-# dropped and will not be retried; do not resend it. Needs manual
-# intervention.
+# The request was dropped (for example, no lift found by lane parsing). It
+# is listed in one response only and will not be retried; send a new
+# request.
 uint8 RESULT_FAILED=2
