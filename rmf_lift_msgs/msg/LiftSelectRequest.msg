@@ -24,16 +24,25 @@ string origin_floor
 # Must be one of the values returned in a LiftState.
 string next_floor
 
+# The lift waiting zone on origin_floor where the requester waits (from the
+# zone manager). The lift manager fills an empty chosen_lifts with the lifts
+# of this zone's group (the lifts this zone leads straight to on the nav
+# graph, with no other zone in between),
+# and named lifts must be among them. Required: empty or unknown, and the
+# request is dropped. Floors are matched against the nav graph level names,
+# which must equal the LiftState floor names.
+string zone_name
+
 # True if this request should be served ahead of non-priority requests.
 bool priority
 
 # Names of the candidate lifts that may serve this request.
 # From the zone manager (adapter_lift_select_requests):
 #   Empty array - requester accepts any lift; the lift manager fills it
-#   with the lifts found by lane parsing
+#   with the lifts of zone_name's group found by lane parsing
 #   Single array element - requester requests the particular lift only
 #   Two or more elements - selection is done within these lifts
-#   Named lifts must all be among the lifts found by lane parsing,
+#   Named lifts must all be among the lifts of zone_name's group,
 #   otherwise the request is dropped. Duplicates are removed.
 # From the lift manager to the lift group adapter (lift_select_requests),
 # never empty:
